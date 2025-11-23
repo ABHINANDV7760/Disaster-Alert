@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>DisasterAlert</title>
+<meta name="theme-color" content="#ff3d71"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD1V3L1zG6Q1Z8Z8M8+M=" crossorigin=""/>
+<link rel="stylesheet" href="styles.css"/>
+<link rel="manifest" href="manifest.json"/>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="branding">🔔 DisasterAlert</div>
+    <nav class="tabs" id="navTabs">
+      <button data-tab="report" class="tab active">Report</button>
+      <button data-tab="incidents" class="tab">Incidents</button>
+      <button data-tab="dashboard" class="tab">Dashboard</button>
+      <button data-tab="history" class="tab">My History</button>
+      <button data-tab="contacts" class="tab">Contacts</button>
+      <button data-tab="map" class="tab">Map</button>
+      <button data-tab="analytics" class="tab">Analytics</button>
+    </nav>
+    <div id="netStatus" class="net">Online</div>
+  </header>
+  <div class="hero">
+    <div class="hero-title">Community Emergency Reporting</div>
+    <div class="hero-sub">Report quickly • Respond faster • Save lives</div>
+  </div>
+  <main class="app-main">
+    <section id="tab-report" class="tab-panel active">
+      <div class="card">
+        <h2>Report Emergency</h2>
+        <form id="reportForm" class="form-grid">
+          <div class="form-field">
+            <label>Title</label>
+            <input type="text" id="title" required maxlength="120"/>
+          </div>
+          <div class="form-field">
+            <label>Description</label>
+            <textarea id="description" rows="3" maxlength="1000" placeholder="Optional"></textarea>
+          </div>
+          <div class="form-field">
+            <label>Category</label>
+            <select id="category" required>
+              <option value="Fire">Fire</option>
+              <option value="Flood">Flood</option>
+              <option value="Accident">Accident</option>
+              <option value="Electricity">Electricity</option>
+              <option value="Medical">Medical</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Department</label>
+            <select id="department">
+              <option value="">Unassigned</option>
+              <option value="Police">Police</option>
+              <option value="Fire">Fire</option>
+              <option value="Disaster Mgmt">Disaster Mgmt</option>
+              <option value="Electricity">Electricity</option>
+              <option value="Medical">Medical</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Image</label>
+            <input type="file" id="image" accept="image/*"/>
+            <div id="imagePreview" class="image-preview"></div>
+          </div>
+          <div class="form-field location-row">
+            <div>
+              <label>Latitude</label>
+              <input type="text" id="lat"/>
+            </div>
+            <div>
+              <label>Longitude</label>
+              <input type="text" id="lng"/>
+            </div>
+            <button type="button" id="locateBtn" class="btn">Use My Location</button>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Submit Report</button>
+          </div>
+        </form>
+      </div>
+    </section>
+    <section id="tab-incidents" class="tab-panel">
+      <div class="card">
+        <div class="list-filters">
+          <select id="filterCategory">
+            <option value="">All Categories</option>
+            <option value="Fire">Fire</option>
+            <option value="Flood">Flood</option>
+            <option value="Accident">Accident</option>
+            <option value="Electricity">Electricity</option>
+            <option value="Medical">Medical</option>
+            <option value="Other">Other</option>
+          </select>
+          <select id="filterStatus">
+            <option value="">All Status</option>
+            <option value="Reported">Reported</option>
+            <option value="Verified">Verified</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+          <button id="showActiveBtn" class="btn">Show Active</button>
+        </div>
+        <div id="incidentsList" class="cards"></div>
+      </div>
+    </section>
+    <section id="tab-dashboard" class="tab-panel">
+      <div class="card">
+        <h2>Admin Dashboard</h2>
+        <div id="dashboardList" class="table"></div>
+      </div>
+    </section>
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <h2>My Incident History</h2>
+        <div id="historyList" class="cards"></div>
+      </div>
+    </section>
+    <section id="tab-map" class="tab-panel">
+      <div class="card">
+        <h2>Incident Map</h2>
+        <div class="settings">
+          <label>Radius <input type="range" id="heatRadius" min="10" max="60" value="25"></label>
+          <label>Blur <input type="range" id="heatBlur" min="8" max="40" value="18"></label>
+          <label>Weight
+            <select id="heatWeight">
+              <option value="weighted">Category Weighted</option>
+              <option value="uniform">Uniform</option>
+            </select>
+          </label>
+        </div>
+        <div id="map" class="map"></div>
+      </div>
+    </section>
+    <section id="tab-contacts" class="tab-panel">
+      <div class="card">
+        <h2>Emergency Contacts</h2>
+        <form id="contactForm" class="form-grid">
+          <div class="form-field">
+            <label>Name</label>
+            <input type="text" id="cName" maxlength="60"/>
+          </div>
+          <div class="form-field">
+            <label>Phone</label>
+            <input type="tel" id="cPhone" maxlength="20"/>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Add Contact</button>
+          </div>
+        </form>
+        <div id="contactsList" class="cards"></div>
+      </div>
+    </section>
+    <section id="tab-analytics" class="tab-panel">
+      <div class="card">
+        <h2>Monthly Analytics</h2>
+        <div id="analyticsPanel" class="analytics"></div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <button id="sosBtn" class="sos-btn">SOS</button>
+  <div id="sosModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Emergency SOS</div>
+        <button id="sosClose" class="btn">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="cards">
+          <a class="incident-card" href="tel:112"><div style="font-weight:700">Call 112</div><div>National Emergency</div></a>
+          <a class="incident-card" href="tel:100"><div style="font-weight:700">Call 100</div><div>Police</div></a>
+          <a class="incident-card" href="tel:101"><div style="font-weight:700">Call 101</div><div>Fire</div></a>
+          <a class="incident-card" href="tel:102"><div style="font-weight:700">Call 102</div><div>Ambulance</div></a>
+        </div>
+        <div style="margin-top:12px;font-weight:700">Notify Family</div>
+        <div id="sosFamily" class="cards"></div>
+        <div style="margin-top:12px" id="sosShareText"></div>
+        <div class="list-filters">
+          <button id="copyShare" class="btn">Copy Message</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script>
+</body>
+</html>

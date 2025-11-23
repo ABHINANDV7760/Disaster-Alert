@@ -1,0 +1,9 @@
+{
+  "name": "DisasterAlert",
+  "short_name": "DisasterAlert",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#ff3d71",
+  "icons": []
+}
